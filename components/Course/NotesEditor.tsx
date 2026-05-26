@@ -5,6 +5,15 @@ import {
   Heading1, Heading2, Clock
 } from 'lucide-react';
 
+const escapeHtml = (unsafe: string) => {
+  return unsafe
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+};
+
 interface NotesEditorProps {
   courseTitle?: string;
   moduleTitle?: string;
@@ -22,10 +31,13 @@ export const NotesEditor: React.FC<NotesEditorProps> = ({ courseTitle, moduleTit
   useEffect(() => {
     const signature = [courseTitle, moduleTitle, summary, timestamps.map((item) => `${item.time}:${item.label}`).join('|')].join('::');
     if (editorRef.current && initializedRef.current !== signature) {
-      const title = moduleTitle || courseTitle || 'Study Notes';
-      const intro = summary || `Capture the key ideas, code patterns, and questions from ${title}.`;
+      const rawTitle = moduleTitle || courseTitle || 'Study Notes';
+      const rawIntro = summary || `Capture the key ideas, code patterns, and questions from ${rawTitle}.`;
+      
+      const title = escapeHtml(rawTitle);
+      const intro = escapeHtml(rawIntro);
       const notePins = timestamps.length
-        ? timestamps.slice(0, 5).map((item) => `<li>${item.time} - ${item.label}</li>`).join('')
+        ? timestamps.slice(0, 5).map((item) => `<li>${escapeHtml(item.time)} - ${escapeHtml(item.label)}</li>`).join('')
         : '<li>Use the timestamps below to anchor your notes.</li>';
 
       editorRef.current.innerHTML = `

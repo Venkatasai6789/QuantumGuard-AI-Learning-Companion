@@ -46,6 +46,10 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({ language, code, onChange
   };
 
   // Enhanced syntax highlighting simulation via clean token placeholding
+  // SECURITY NOTE: The `code` input is strictly escaped for HTML special characters (&, <, >)
+  // at the very beginning of this function before any highlight spans are added. 
+  // This guarantees that no arbitrary HTML can be injected, making the downstream 
+  // dangerouslySetInnerHTML render completely safe from XSS.
   const highlightCode = (code: string) => {
     let escaped = code
       .replace(/&/g, '&amp;')
